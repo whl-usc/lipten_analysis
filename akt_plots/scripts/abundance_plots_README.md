@@ -70,8 +70,12 @@ Heatmaps are 6.5 inches wide with readable row spacing, narrow genotype columns 
 - `--top_n 40`: maximum heatmap rows; larger values increase figure height rather than shrinking text.
 - `--control WT`: reference genotype (WT and Control are equivalent).
 - `--sheet NAME`: optional worksheet override.
-- `--save_results`: one combined CSV containing all features and contrasts, including untested rows.
+- `--save_results`: write `differential_results.csv` containing all features and contrasts (including untested rows) in the previous limma column format, plus `significance_summary.csv` with `Contrast`, `Age`, `Down`, `Up`, and `Total_Sig`. The summary uses the current adjusted-P/fold-change cutoffs on tested features, reports every contrast even when there are no hits, and labels age as `6M+12M pooled`. Positive log2FC is Up in treatment relative to Control; negative log2FC is Down. `Total_Sig = Down + Up`.
 - `--write_methods`: one methods text file recording the actual R/limma versions, model, filtering, thresholds, contrasts, pooling and clustering.
+
+The feature-level CSV contains `FeatureID`, followed by `logFC`, `AveExpr`, `t`, `P.Value`, `adj.P.Val`, `Direction`, `Age`, and `Contrast`. It also retains `N_Treatment`, `N_Control`, and `Tested` for tracking available observations and untested features.
+
+`logFC` is the fitted log2 treatment-minus-Control effect; `AveExpr` is limma's average supplied log2 value across all samples included in the joint model (not just the two contrast groups); `t` is the moderated t statistic; `P.Value` is the raw test P value and `adj.P.Val` its per-contrast BH adjustment. `AveExpr` and `t` are returned directly by limma. Direction is `Up` or `Down` only when both selected cutoffs pass; other tested rows are `Not significant`, and excluded rows are `Not tested`. `Age` records `6M+12M pooled`. Direction, Age, and Contrast are added metadata rather than native limma statistics.
 
 Default output is figures only. If a heatmap has no eligible rows, it is skipped with a warning. No intermediate significance files are retained.
 

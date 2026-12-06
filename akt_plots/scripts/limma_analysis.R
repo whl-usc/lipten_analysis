@@ -55,7 +55,8 @@ results <- lapply(seq_len(nrow(contrasts)), function(i) {
     ids <- rownames(abundances)
     index <- match(ids, rownames(tested))
     data.frame(FeatureID = ids, Treatment = contrasts$Treatment[i], Control = contrasts$Control[i],
-               log2FC = tested$logFC[index], PValue = tested$P.Value[index],
+               log2FC = tested$logFC[index], AveExpr = tested$AveExpr[index], t = tested$t[index],
+               PValue = tested$P.Value[index],
                AdjustedP = tested$adj.P.Val[index],
                N_Treatment = counts[, contrasts$Treatment[i]], N_Control = counts[, contrasts$Control[i]],
                check.names = FALSE)
