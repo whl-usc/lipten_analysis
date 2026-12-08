@@ -1,0 +1,17 @@
+Input: /Users/wilsonhl/HPC/AKT_plots/global/globalproteomics.xlsx
+Input values were treated as already log2-transformed/normalized. No additional imputation was performed.
+Separate models were fitted for 6M and 12M; each treatment was compared with same-age Control samples. Samples were assumed independent.
+R 4.6.2; limma 4.0.0. Model: ~0 + Genotype, fitted jointly to requested genotypes within each analysis.
+limma lmFit, contrasts.fit and eBayes (trend=FALSE, robust=FALSE) produced two-sided moderated t tests.
+Features required at least two finite observations in every modeled genotype; positive residual variance and residual degrees of freedom were required for moderation.
+Benjamini-Hochberg correction was applied across all testable features separately for each treatment-versus-Control contrast within each age analysis (or the pooled analysis).
+Selection: adjusted P <= 0.05 and absolute log2 fold change >= 0.5.
+Volcano labels show up to 8 significant features in total per age panel, ranked jointly across Up/Down by adjusted P, raw P, and absolute log2FC (descending for the last tie-breaker). Labels that cannot fit inside the panel without overlapping text/other labels' connectors are omitted with a warning; point coordinates and statistics are unchanged.
+Heatmap candidates passed at least one treatment-versus-Control test within the requested set at either displayed age (or in the pooled analysis).
+Up to 40 candidates per heatmap were ranked by variance across individual sample log2 values. Row Z scores used population SD (ddof=0) across all displayed samples; no replicate averaging was performed.
+Heatmap columns represent individual samples in both modes, ordered by genotype, 6M then 12M, then numeric replicate. Genotype and age strips annotate each sample (6M black, 12M grey); replicate tick labels are omitted. Volcano colors indicate Down (blue), Up (red), and nonsignificant (grey). Heatmaps use the same pure RGB endpoints with exact white at zero.
+Rows with missing values in any displayed sample or zero variance were omitted from heatmaps; statistical results were unaffected by these display filters. Volcanoes align 6M and 12M panels with shared limits.
+Heatmap rows were clustered together using Euclidean distance and average linkage on row Z scores; sample columns retained the specified order without column clustering. No region groups were imposed.
+Contrasts: LiPten vs Control, LiPtenA1 vs Control, LiPtenA2 vs Control, LiA1 vs Control, LiA2 vs Control.
+Protein display labels omit _MOUSE suffixes and join grouped names with /; original feature IDs remain in exported results.
+Figures use 6-point Arial and editable vectors or RGB raster output.

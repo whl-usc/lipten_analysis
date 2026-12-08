@@ -1,0 +1,23 @@
+FIGURE LEGEND
+PCA of proteomic abundances: Control, LiPten, LiPtenA1, LiPtenA2.
+Each point represents one input sample. Color indicates genotype; circles indicate 6 months and triangles indicate 12 months. WT is labeled Control.
+PC1 explains 26.06% and PC2 explains 10.82% of variance.
+The analysis includes 38 samples and 7453 proteins.
+Control, 6M: n=5 samples
+Control, 12M: n=4 samples
+LiPten, 6M: n=5 samples
+LiPten, 12M: n=5 samples
+LiPtenA1, 6M: n=5 samples
+LiPtenA1, 12M: n=4 samples
+LiPtenA2, 6M: n=5 samples
+LiPtenA2, 12M: n=5 samples
+PCA is exploratory. No hypothesis tests, P values, confidence intervals, or significance claims are computed by this script.
+
+METHODS
+Samples are selected separately for each treatment comparison before preprocessing. Input abundances are treated as already log-transformed and normalized; the script applies no additional log transformation or abundance normalization.
+Nonfinite abundances are treated as missing. Proteins missing in any selected sample or with zero variance across the selected samples are excluded. Existing imputed values in the supplied workbook are retained; no additional imputation is performed.
+Each retained protein is centered and scaled to unit population standard deviation across the selected samples using StandardScaler. PCA is fitted with samples as rows and proteins as columns, using two components and the full SVD solver. Each comparison has its own PCA model and explained variance percentages.
+
+FIGURE PREPARATION
+Figure size: 3.2 x 2.7 inches, including legends. Arial, 6-point text, with bold axis titles and legend headers and regular tick labels and legend entries; 0.5-point lines. Colors are generated from Seaborn's colorblind palette. Top and right spines are removed; left and bottom axes and ticks are retained.
+Selected output format: PDF. Editable vector artwork; PDF embeds TrueType fonts and SVG retains text. Keep the original workbook and any exported score CSV files as source data.

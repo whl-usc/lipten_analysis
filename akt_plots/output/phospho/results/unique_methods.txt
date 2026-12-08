@@ -1,0 +1,14 @@
+Input: /Users/wilsonhl/HPC/AKT_plots/phospho/phosphoproteomics.xlsx
+Age: 12M only.
+R 4.6.2; limma 4.0.0. Model: ~0 + Genotype.
+Modeled/displayed genotypes: Control, LiPten, LiPtenA1, LiPtenA2.
+Contrasts: LiPtenA1 vs LiPten, LiPtenA2 vs LiPten.
+Individual processed log2 sample values were fitted using lmFit, contrasts.fit and eBayes (trend=FALSE, robust=FALSE). No new transformation or imputation was performed.
+Features required at least two finite observations in every modeled genotype and positive residual variance/degrees of freedom. BH adjustment was applied across all testable features per contrast before selection.
+DE criteria: adjusted P <= 0.05 and absolute log2FC >= 0.5.
+Unique Up/Down features passed those criteria in that direction in one contrast; the other contrast had to be testable and fail the DE criteria in either direction. Untested or absent features in the other contrast were excluded.
+This is a threshold-defined unique list, not a direct test of differences between the two treatment effects.
+Heatmaps retain individual samples ordered by genotype, age, and replicate. Rows with missing displayed values or zero variance are omitted.
+Heatmap row limit: all complete candidates. Candidates are ranked by sample variance, standardized across samples using population SD, and clustered with Euclidean distance/average linkage.
+Each unique set is shown in one full-height heatmap with height proportional to row count. No pagination is used; the title states the age and both comparisons.
+The compact genotype-strip heatmap style is used, omitting the redundant single-age strip and age legend. Standard heatmaps retain their age strips. Total_Unique counts precede display filtering and any explicit truncation.

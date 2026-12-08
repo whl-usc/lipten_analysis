@@ -2,7 +2,7 @@
 
 """
 Contact:    wlee9829@gmail.com
-Date:       2026_12_02
+Date:       2026_12_05
 Python:     python3.10
 Script:     pca_plots.py
 
@@ -16,23 +16,9 @@ __version__ = "1.0.0"
 # Version notes
 __update_notes__ = """
 1.0.0
-    - Initial public release.
-    - Read proteomics abundances from an Excel workbook.
-    - Automatically parse hyphen- or underscore-delimited sample headers.
-    - Calculate PCA independently for repeatable --comparison treatment selections.
-    - Default to one PCA containing all detected treatments if no comparison is supplied.
-    - Display WT as Control and standardize LiPten treatment labels.
-    - Filter incomplete and nonvarying proteins within each comparison.
-    - Standardize retained proteins before full-SVD PCA.
-    - Retain the PCA library's default axis orientations without manual reversals.
-    - Use Seaborn's colorblind palette and separate genotype and age legends.
-    - Apply publication figure styling with bold axis titles and legend headers.
-    - Remove top and right spines while retaining left and bottom axes and ticks.
-    - Select PDF, PNG, SVG, or TIFF output with --output_suffix (default: pdf).
-    - Set final figure width and raster resolution with --figure_width and --dpi.
-    - Preserve editable vector text and export RGB PNG or lossless LZW TIFF images.
-    - Export per-sample PCA scores as CSV files for each comparison.
-    - Optionally write figure legends and methods with --write_methods.
+    - Read protein/phosphosite worksheets and parse sample group, age and replicate.
+    - Fit standardized full-SVD PCA separately for each requested comparison.
+    - Generate publication figures and optionally export sample scores and methods.
 """
 ################################################################################
 # Import packages
@@ -77,7 +63,7 @@ def configure_plotting():
     })
 
 
-def read_csv(file_path):
+def read_csv(file_path, sheet=None):
     """
     Read an Excel file and return a pandas DataFrame.
     
@@ -88,8 +74,16 @@ def read_csv(file_path):
         pandas.DataFrame: DataFrame containing the Excel data.
     """
     try:
-        df = pandas.read_excel(file_path)
-        return df
+        with pandas.ExcelFile(file_path) as workbook:
+            if sheet is None:
+                preferred = [name for name in ["Abundances", "Input_Matrix_Imputed"] if name in workbook.sheet_names]
+                if len(preferred) == 1:
+                    sheet = preferred[0]
+                elif len(workbook.sheet_names) == 1:
+                    sheet = workbook.sheet_names[0]
+                else:
+                    raise ValueError("Specify --sheet; multiple possible worksheets were found.")
+            return pandas.read_excel(workbook, sheet_name=sheet)
 
     except Exception as e:
         print(f"Error reading {file_path}: {e}")
@@ -229,7 +223,7 @@ def calculate_pca(df, treatments):
 
 
 def plot_pca(df, output_dir, treatments, comparison_name, output_suffix="pdf",
-             write_methods=False, figure_width=3.2, dpi=1000):
+             write_methods=False, figure_width=3.2, dpi=1000, save_results=False):
     """
     Calculate and plot PCA separately for one treatment comparison.
     """
@@ -326,14 +320,19 @@ def plot_pca(df, output_dir, treatments, comparison_name, output_suffix="pdf",
     )
     age_legend.get_title().set_fontweight("bold")
 
-    os.makedirs(output_dir, exist_ok=True)
-    save_figure(fig, output_dir, comparison_name, output_suffix, dpi)
-    plot_data.to_csv(
-        os.path.join(output_dir, f"proteomics_pca_{comparison_name}_scores.csv"),
-        index_label="Sample",
-    )
+    plot_dir = os.path.join(output_dir, "plots")
+    result_dir = os.path.join(output_dir, "results")
+    os.makedirs(plot_dir, exist_ok=True)
+    save_figure(fig, plot_dir, comparison_name, output_suffix, dpi)
+    if save_results or write_methods:
+        os.makedirs(result_dir, exist_ok=True)
+    if save_results:
+        plot_data.to_csv(
+            os.path.join(result_dir, f"proteomics_pca_{comparison_name}_scores.csv"),
+            index_label="Sample",
+        )
     if write_methods:
-        write_figure_notes(plot_data, pca, treatments, comparison_name, output_dir,
+        write_figure_notes(plot_data, pca, treatments, comparison_name, result_dir,
                            figure_width, output_suffix, dpi)
     plt.close(fig)
 
@@ -366,7 +365,7 @@ def save_figure(fig, output_dir, comparison_name, output_suffix, dpi):
 def write_figure_notes(plot_data, pca, treatments, comparison_name, output_dir,
                        figure_width, output_suffix, dpi):
     """
-    Save figure legend and methods details beside each PCA figure.
+    Save figure legend and methods details in the results folder.
     """
     explained = pca.explained_variance_ratio_ * 100
     counts = plot_data.groupby(["Treatment", "Age"]).size()
@@ -408,7 +407,7 @@ def write_figure_notes(plot_data, pca, treatments, comparison_name, output_dir,
         + (f"RGB raster artwork rendered at {dpi} dpi. TIFF uses lossless LZW compression. "
            if output_suffix in ["png", "tiff"] else
            "Editable vector artwork; PDF embeds TrueType fonts and SVG retains text. ")
-        + "Keep the original workbook and score CSV files as source data.",
+        + "Keep the original workbook and any exported score CSV files as source data.",
     ]
     with open(os.path.join(output_dir, f"proteomics_pca_{comparison_name}_legend_methods.txt"),
               "w", encoding="utf-8") as output_file:
@@ -423,16 +422,18 @@ def parse_arguments():
     """
     parser = argparse.ArgumentParser(description="Construct comparison-specific PCA plots of input proteomics data.")
     parser.add_argument("input_file", type=str, help="Path to the input Excel file containing proteomics data.")
+    parser.add_argument("--sheet", default=None, help="Optional worksheet name; otherwise detected automatically.")
     parser.add_argument("--comparison", action="append", nargs="+", metavar="TREATMENT",
                         help="Treatments for one PCA; repeat this option for additional comparisons. "
                              "Accepts raw or display labels, such as WT or Control. "
                              "If omitted, use all detected treatments in one PCA.")
-    parser.add_argument("--output_dir", type=str, default=".", help="Directory to save the output plots.")
+    parser.add_argument("--output_dir", type=str, default="output", help="Output root; figures go in plots/ and optional tables/methods in results/.")
     parser.add_argument("--output_suffix", type=str.lower, default="pdf",
                         choices=["pdf", "png", "svg", "tiff"],
                         help="Figure file format (default: pdf).")
     parser.add_argument("--write_methods", action="store_true",
                         help="Write a companion figure legend and methods text file for each comparison.")
+    parser.add_argument("--save_results", action="store_true", help="Save a per-sample PCA score CSV for each comparison.")
     parser.add_argument("--figure_width", type=float, default=3.2,
                         help="Final figure width in inches, including legends (default: 3.2).")
     parser.add_argument("--dpi", type=int, default=1000,
@@ -452,7 +453,7 @@ def main():
     configure_plotting()
     print(f"Running {os.path.basename(__file__)} version {__version__}")
     # Read the input Excel file
-    df = read_csv(args.input_file)
+    df = read_csv(args.input_file, args.sheet)
     # Resolve and validate all comparisons before creating output files.
     comparisons = get_comparisons(df, args.comparison)
     # Create output directory if it doesn't exist
@@ -462,7 +463,7 @@ def main():
     for comparison_name, treatments in comparisons:
         plot_pca(df, args.output_dir, treatments, comparison_name,
                  output_suffix=args.output_suffix, write_methods=args.write_methods,
-                 figure_width=args.figure_width, dpi=args.dpi)
+                 figure_width=args.figure_width, dpi=args.dpi, save_results=args.save_results)
 
 if __name__ == "__main__":
     main()

@@ -24,7 +24,8 @@ storage.mode(abundances) <- "double"
 samples$Genotype <- factor(samples$Genotype, levels = unique(samples$Genotype))
 
 ################################################################################
-# Fit individual replicates, pooling ages without an age covariate
+# Fit the individual replicates supplied by Python with a genotype-only model.
+# Python supplies one age at a time by default, or both ages with --combine_ages.
 # Use numeric contrast coefficients so genotype labels need not be valid R names.
 design <- model.matrix(~0 + Genotype, data = samples)
 colnames(design) <- levels(samples$Genotype)
